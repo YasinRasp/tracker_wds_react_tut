@@ -1,10 +1,13 @@
 
+import { useHabit, type Habit } from "../context/UseHabit";
 import {Button} from "./Button";
-import {eachDayOfInterval, endOfWeek, startOfWeek, format, isFuture, isSameDay, subDays} from 'date-fns';
-import { useHabit, type Habit } from "../context/HabitProvider";
+import { format, isFuture, isSameDay, subDays} from 'date-fns';
 
+type HabitListProps = {
+  visibleDates : Date[]
+}
 
-export function HabitList(){
+export function HabitList({visibleDates} : HabitListProps){
   const { habits } = useHabit()
   if (habits.length === 0){
     return <p 
@@ -13,23 +16,19 @@ export function HabitList(){
   }
   return <div className = "flex flex-col gap-3">
     {habits.map((habit) => (
-      <HabitItem key = {habit.id} habit = {habit} />
+      <HabitItem visibleDates = {visibleDates} key = {habit.id} habit = {habit} />
     ))}
   </div>
 };
 
 type HabitItemProps = {
   habit: Habit,
+  visibleDates : Date[]
 };
 
-function HabitItem({habit} : HabitItemProps){
+function HabitItem({habit, visibleDates} : HabitItemProps){
 
   const {deleteHabit, toggleHabit} = useHabit()
-
-  const Dates = eachDayOfInterval({
-    start : startOfWeek(new Date(), {weekStartsOn: 6}),
-    end : endOfWeek(new Date(), {weekStartsOn: 6})
-  })
 
   const streak = getStreak(habit.completes);
 
@@ -43,7 +42,7 @@ function HabitItem({habit} : HabitItemProps){
       <Button onClick = {() => deleteHabit(habit.id)} variant="ghost-destructive" className = "text-sm">Delete</Button>
     </div>
     <div className = "flex gap-1.5">
-      {Dates.map(date =>(
+      {visibleDates.map(date =>(
         <Button onClick = {()=>toggleHabit(habit.id,date)} className = "flex flex-col flex-1 items-center gap-0.5 text-xs rounded-lg"
         key = {date.toISOString()} disabled = {isFuture(date)}
         variant = {habit.completes.some(c => isSameDay(date,c)) ? "primary" : "secondary" } >

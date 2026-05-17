@@ -1,4 +1,5 @@
-import { useHabit } from "../context/HabitProvider";
+
+import { useHabit } from "../context/UseHabit";
 import {Button} from "./Button";
 import {useState, type SubmitEvent} from 'react';
 

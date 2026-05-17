@@ -1,24 +1,16 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { isSameDay } from "date-fns";
+import { HabitContext, type Habit } from "./UseHabit";
+import {useLocalStorage} from "../hooks/useLocalStorage.ts"
 
-type context = {
-    habits: Habit[],
-    addHabit: (name: string) => void,
-    deleteHabit: (id: string) => void,
-    toggleHabit: (id: string, date: Date) =>void
-}
 
 type HabitProviderProps = {
     children: ReactNode
 }
 
-export type Habit = {id: string, habit: string, completes: Date[]}
-
-export const HabitContext = createContext<null | context>(null)
-
 export function HabitProvider({children} : HabitProviderProps){
 
-  const [habits, setHabits] = useState<Habit[]>([]);
+  const [habits, setHabits] = useLocalStorage<Habit[]>("Habits", []);
   
   const addHabit = (habit: string) =>{
     setHabits(curr => [...curr, {id: crypto.randomUUID(), habit: habit, completes:[]}])
@@ -40,12 +32,4 @@ export function HabitProvider({children} : HabitProviderProps){
     ))
   }
     return <HabitContext value = {{habits, addHabit, deleteHabit, toggleHabit}} >{children}</HabitContext>
-}
-
-export function useHabit(){
-    const habitContext = useContext(HabitContext)
-
-    if (habitContext === null) {throw new Error("null Context Error")}
-    
-    return habitContext
 }
